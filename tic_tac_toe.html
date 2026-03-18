@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4ef;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #1a1a1a;
+    }
+    #app { width: 100%; max-width: 420px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .title { font-size: 28px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+
+    label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; margin-top: 14px; }
+    label:first-of-type { margin-top: 0; }
+    input[type=text] {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: border-color 0.15s;
+    }
+    input[type=text]:focus { border-color: #888; background: #fff; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 10px;
+      font-family: inherit;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-primary { background: #1a1a1a; color: #fff; border: none; margin-top: 1.25rem; }
+    .btn-primary:hover { opacity: 0.82; }
+    .btn-outline { background: transparent; border: 1px solid #ddd; color: #1a1a1a; }
+    .btn-outline:hover { background: #f5f5f5; }
+
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+    .top-row .title { margin: 0; }
+    .btn-small { width: auto; padding: 7px 14px; font-size: 13px; margin: 0; }
+
+    .players-row { display: flex; gap: 10px; margin-bottom: 1rem; align-items: center; }
+    .player-badge { flex: 1; padding: 10px 14px; border-radius: 10px; text-align: center; }
+    .player-badge.x-badge { background: #eef4ff; border: 2px solid #bbd3f7; }
+    .player-badge.o-badge { background: #fff8ec; border: 2px solid #f5d98a; }
+    .player-badge .mark { font-size: 20px; font-weight: 600; }
+    .player-badge.x-badge .mark { color: #2563eb; }
+    .player-badge.o-badge .mark { color: #d97706; }
+    .player-badge .pname { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vs { font-size: 13px; color: #bbb; }
+
+    .scores { display: flex; gap: 8px; margin-bottom: 1rem; }
+    .score-card { flex: 1; background: #f5f4ef; border-radius: 10px; padding: 10px; text-align: center; }
+    .score-card .s-name { font-size: 12px; color: #888; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score-card .s-num { font-size: 24px; font-weight: 600; color: #1a1a1a; }
+    .score-card.draws .s-num { font-size: 20px; }
+
+    .status-bar { text-align: center; font-size: 14px; color: #666; margin-bottom: 1rem; min-height: 22px; }
+    .status-bar .highlight { color: #1a1a1a; font-weight: 600; }
+
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 auto 1.25rem; }
+    .cell {
+      aspect-ratio: 1;
+      background: #f5f4ef;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      font-size: 38px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s;
+      user-select: none;
+    }
+    .cell:hover:not(.taken) { background: #eae9e4; }
+    .cell.x { color: #2563eb; }
+    .cell.o { color: #d97706; }
+    .cell.win { background: #d1fae5; border-color: #6ee7b7; }
+    .cell.taken { cursor: default; }
+
+    .btns-row { display: flex; gap: 8px; }
+    .btns-row .btn { margin-top: 0; }
+
+    .game-wrap { position: relative; }
+
+    .result-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.32);
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      z-index: 10;
+    }
+    .result-box {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      min-width: 220px;
+    }
+    .result-emoji { font-size: 40px; margin-bottom: 10px; }
+    .result-msg { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+    .result-sub { font-size: 13px; color: #888; margin-bottom: 1.25rem; }
+
+    .error { font-size: 12px; color: #dc2626; margin-top: 8px; min-height: 16px; }
+
+    @media (max-width: 400px) {
+      .cell { font-size: 28px; }
+      .title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="screen active">
+    <p class="title">Tic Tac Toe</p>
+    <p class="subtitle">Enter your names to start playing</p>
+    <div class="card">
+      <label for="p1-input">Player 1 — plays as X</label>
+      <input type="text" id="p1-input" placeholder="e.g. Alice" maxlength="16" autocomplete="off" />
+      <label for="p2-input">Player 2 — plays as O</label>
+      <input type="text" id="p2-input" placeholder="e.g. Bob" maxlength="16" autocomplete="off" />
+      <p class="error" id="login-error"></p>
+      <button class="btn btn-primary" onclick="startGame()">Start game</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen">
+    <div class="top-row">
+      <p class="title">Tic Tac Toe</p>
+      <button class="btn btn-outline btn-small" onclick="goToLogin()">Change players</button>
+    </div>
+
+    <div class="game-wrap" id="game-wrap">
+      <div class="players-row" id="players-row"></div>
+      <div class="scores" id="scores"></div>
+      <div class="status-bar" id="status-bar"></div>
+      <div class="board" id="board"></div>
+      <div class="btns-row">
+        <button class="btn btn-outline" onclick="resetBoard()">New round</button>
+      </div>
+
+      <div class="result-overlay" id="result-overlay">
+        <div class="result-box">
+          <div class="result-emoji" id="r-emoji"></div>
+          <div class="result-msg" id="r-msg"></div>
+          <div class="result-sub" id="r-sub"></div>
+          <button class="btn btn-primary" style="margin-top:0;" onclick="resetBoard()">Play again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let p1 = '', p2 = '';
+  let board = Array(9).fill(null);
+  let current = 'X';
+  let gameOver = false;
+  let scores = { X: 0, O: 0, D: 0 };
+  const winCombos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function startGame() {
+    p1 = document.getElementById('p1-input').value.trim();
+    p2 = document.getElementById('p2-input').value.trim();
+    const err = document.getElementById('login-error');
+    if (!p1 || !p2) { err.textContent = 'Please enter both player names.'; return; }
+    if (p1.toLowerCase() === p2.toLowerCase()) { err.textContent = 'Players must have different names.'; return; }
+    err.textContent = '';
+    scores = { X: 0, O: 0, D: 0 };
+    document.getElementById('login-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    renderPlayersRow();
+    renderScores();
+    resetBoard();
+  }
+
+  function goToLogin() {
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+  }
+
+  function renderPlayersRow() {
+    document.getElementById('players-row').innerHTML = `
+      <div class="player-badge x-badge"><div class="mark">X</div><div class="pname">${esc(p1)}</div></div>
+      <span class="vs">vs</span>
+      <div class="player-badge o-badge"><div class="mark">O</div><div class="pname">${esc(p2)}</div></div>
+    `;
+  }
+
+  function renderScores() {
+    document.getElementById('scores').innerHTML = `
+      <div class="score-card"><div class="s-name">${esc(p1)}</div><div class="s-num">${scores.X}</div></div>
+      <div class="score-card draws"><div class="s-name">Draws</div><div class="s-num">${scores.D}</div></div>
+      <div class="score-card"><div class="s-name">${esc(p2)}</div><div class="s-num">${scores.O}</div></div>
+    `;
+  }
+
+  function resetBoard() {
+    board = Array(9).fill(null);
+    current = 'X';
+    gameOver = false;
+    document.getElementById('result-overlay').style.display = 'none';
+    renderBoard();
+    updateStatus();
+  }
+
+  function renderBoard() {
+    const el = document.getElementById('board');
+    el.innerHTML = '';
+    board.forEach((v, i) => {
+      const c = document.createElement('div');
+      c.className = 'cell' + (v ? ' taken ' + v.toLowerCase() : '');
+      c.textContent = v || '';
+      c.onclick = () => handleClick(i);
+      el.appendChild(c);
+    });
+  }
+
+  function handleClick(i) {
+    if (gameOver || board[i]) return;
+    board[i] = current;
+    const w = checkWin();
+    if (w) {
+      highlightWin(w);
+      scores[current]++;
+      renderScores();
+      showResult('win', current);
+      gameOver = true;
+    } else if (board.every(v => v)) {
+      renderBoard();
+      scores.D++;
+      renderScores();
+      showResult('draw');
+      gameOver = true;
+    } else {
+      current = current === 'X' ? 'O' : 'X';
+      renderBoard();
+      updateStatus();
+    }
+  }
+
+  function checkWin() {
+    for (const [a, b, c] of winCombos) {
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) return [a, b, c];
+    }
+    return null;
+  }
+
+  function highlightWin(cells) {
+    renderBoard();
+    const divs = document.getElementById('board').children;
+    cells.forEach(i => divs[i].classList.add('win'));
+  }
+
+  function updateStatus() {
+    const name = current === 'X' ? p1 : p2;
+    document.getElementById('status-bar').innerHTML =
+      `<span class="highlight">${esc(name)}</span>'s turn (${current})`;
+  }
+
+  function showResult(type, winner) {
+    const overlay = document.getElementById('result-overlay');
+    const name = winner === 'X' ? p1 : p2;
+    document.getElementById('r-emoji').textContent = type === 'win' ? '🏆' : '🤝';
+    document.getElementById('r-msg').textContent = type === 'win' ? `${esc(name)} wins!` : "It's a draw!";
+    document.getElementById('r-sub').textContent = type === 'win' ? `${esc(name)} gets a point.` : 'No points this round.';
+    overlay.style.display = 'flex';
+    document.getElementById('status-bar').innerHTML = '';
+  }
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  document.getElementById('p1-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('p2-input').focus();
+  });
+  document.getElementById('p2-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startGame();
+  });
+</script>
+</body>
+</html>
